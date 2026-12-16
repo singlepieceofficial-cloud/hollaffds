@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Farewell Party Voting</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="bg-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+  </div>
+
+  <div class="container">
+    <!-- Landing Page -->
+    <section id="landing" class="page active">
+      <div class="hero">
+        <div class="badge">🎉 Farewell 2025</div>
+        <h1>Who will take the crown?</h1>
+        <p class="subtitle">Vote anonymously for Miss & Mr Farewell. One vote per category. Keep it fair, keep it fun.</p>
+        
+        <div class="action-cards">
+          <button class="card-btn vote-card" onclick="showPage('vote-gender')">
+            <div class="card-icon">🗳️</div>
+            <h3>I want to Vote</h3>
+            <p>Pick your favourites anonymously</p>
+          </button>
+          
+          <button class="card-btn nominate-card" onclick="showPage('nominate')">
+            <div class="card-icon">👑</div>
+            <h3>I want to be Nominated</h3>
+            <p>Enter your name to be in the race</p>
+          </button>
+        </div>
+
+        <button class="link-btn" onclick="showPage('results')">View Live Results →</button>
+      </div>
+    </section>
+
+    <!-- Nominate Page -->
+    <section id="nominate" class="page">
+      <button class="back-btn" onclick="showPage('landing')">← Back</button>
+      <div class="form-card">
+        <h2>👑 Get Nominated</h2>
+        <p class="form-desc">Enter your full name so people can vote for you.</p>
+        
+        <form id="nominate-form">
+          <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" placeholder="e.g. Priya Sharma" required maxlength="60">
+          </div>
+          
+          <div class="form-group">
+            <label>Gender</label>
+            <div class="gender-toggle">
+              <button type="button" class="gender-btn" data-gender="female" onclick="selectGender(this, 'female')">👩 Female</button>
+              <button type="button" class="gender-btn" data-gender="male" onclick="selectGender(this, 'male')">👨 Male</button>
+            </div>
+            <input type="hidden" id="gender" required>
+          </div>
+          
+          <button type="submit" class="primary-btn">Submit Nomination</button>
+        </form>
+        
+        <div id="nominate-message" class="message"></div>
+      </div>
+    </section>
+
+    <!-- Vote: Select Gender -->
+    <section id="vote-gender" class="page">
+      <button class="back-btn" onclick="showPage('landing')">← Back</button>
+      <div class="form-card">
+        <h2>🗳️ Select Your Gender</h2>
+        <p class="form-desc">Boys vote for girls • Girls vote for boys</p>
+        
+        <div class="gender-big">
+          <button class="gender-big-btn" onclick="startVoting('female')">
+            <span class="emoji">👩</span>
+            <span>I'm a Girl</span>
+            <small>Vote for the boys</small>
+          </button>
+          <button class="gender-big-btn" onclick="startVoting('male')">
+            <span class="emoji">👨</span>
+            <span>I'm a Boy</span>
+            <small>Vote for the girls</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Voting Page -->
+    <section id="voting" class="page">
+      <button class="back-btn" onclick="showPage('vote-gender')">← Back</button>
+      <div class="voting-header">
+        <h2 id="voting-title">Cast Your Votes</h2>
+        <p id="voting-subtitle">Select one person per category</p>
+      </div>
+      
+      <div id="categories-container"></div>
+      
+      <div id="vote-message" class="message"></div>
+    </section>
+
+    <!-- Results Page -->
+    <section id="results" class="page">
+      <button class="back-btn" onclick="showPage('landing')">← Back</button>
+      <div class="results-header">
+        <h2>🏆 Live Results</h2>
+        <button class="refresh-btn" onclick="loadResults()">↻ Refresh</button>
+      </div>
+      <div id="results-container">
+        <div class="loading">Loading results...</div>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
