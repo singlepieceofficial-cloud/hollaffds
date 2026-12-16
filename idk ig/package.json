@@ -1,0 +1,9 @@
+{
+  "name": "farewell-vote",
+  "version": "1.0.0",
+  "description": "Anonymous farewell party voting website - zero dependencies",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
