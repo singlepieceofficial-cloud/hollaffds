@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Farewell Awards</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+
+    <!-- Landing -->
+    <section id="landing" class="page active">
+      <div class="hero">
+        <div class="badge">👑 Farewell Awards 2025</div>
+        <h1>The Farewell Awards</h1>
+        <div class="divider"><span>✦</span></div>
+        <p class="subtitle">One last chapter, countless memories.<br>Vote for your favourites.</p>
+
+        <button class="card-btn" onclick="enterVoting()">
+          <div class="card-icon">🗳️</div>
+          <h3>Enter Voting Room</h3>
+          <p>Cast your votes anonymously</p>
+        </button>
+
+        <button class="link-btn" onclick="openResults()">View Live Results →</button>
+      </div>
+    </section>
+
+    <!-- Gender select (first visit only) -->
+    <section id="gender" class="page">
+      <button class="back-btn" onclick="showPage('landing')">← Back</button>
+      <div class="form-card">
+        <h2>Select Your Gender</h2>
+        <p class="form-desc">Boys vote for girls • Girls vote for boys</p>
+
+        <div class="gender-big" id="gender-choices">
+          <button class="gender-big-btn" onclick="pickGender('female')">
+            <span class="emoji">👩</span><span>I'm a Girl</span><small>Vote for the boys</small>
+          </button>
+          <button class="gender-big-btn" onclick="pickGender('male')">
+            <span class="emoji">👨</span><span>I'm a Boy</span><small>Vote for the girls</small>
+          </button>
+        </div>
+
+        <div id="gender-confirm" class="confirm-box" hidden>
+          <p id="gender-confirm-text"></p>
+          <p class="warn">This is permanent. Only the admin can change it later.</p>
+          <div class="confirm-actions">
+            <button class="primary-btn" id="confirm-yes" onclick="confirmGender()">Yes, confirm</button>
+            <button class="ghost-btn" onclick="cancelGender()">Go back</button>
+          </div>
+        </div>
+        <div id="gender-message" class="message"></div>
+      </div>
+    </section>
+
+    <!-- Voting -->
+    <section id="voting" class="page">
+      <button class="back-btn" onclick="showPage('landing')">← Back</button>
+      <div class="voting-header">
+        <h2 id="voting-title">Cast Your Votes</h2>
+        <p id="voting-subtitle">Choose one nominee per category</p>
+      </div>
+      <div id="categories-container"></div>
+      <div id="vote-message" class="message"></div>
+    </section>
+
+    <!-- Results -->
+    <section id="results" class="page">
+      <button class="back-btn" onclick="showPage('landing')">← Back</button>
+      <div class="results-header">
+        <h2>🏆 Live Results</h2>
+        <button class="refresh-btn" onclick="loadResults()">↻ Refresh</button>
+      </div>
+      <div id="results-container"><div class="loading">Loading results...</div></div>
+    </section>
+
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

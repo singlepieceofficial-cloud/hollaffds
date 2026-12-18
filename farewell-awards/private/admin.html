@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · Farewell Awards</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#faf6ee;--card:#fffdf8;--gold:#b8924a;--gold-dark:#96742f;--ink:#3b3226;--muted:#8a7d68;--line:#e7dcc4;--ok:#4c7a4c;--err:#a4453b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Poppins',system-ui,sans-serif;background:var(--cream);color:var(--ink);font-size:14px;line-height:1.45}
+h1,h2{font-family:'Playfair Display',serif}
+.wrap{max-width:1100px;margin:0 auto;padding:20px 14px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+input,select{font-family:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+button{font-family:inherit;font-size:13px;padding:8px 13px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--gold)}
+button.gold{background:linear-gradient(135deg,#c9a45c,var(--gold-dark));color:#fff;border:none}
+button.danger{color:var(--err)} button.danger:hover{border-color:var(--err)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button.active{background:var(--gold-dark);color:#fff;border-color:var(--gold-dark)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:720px}
+th{text-align:left;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid #f0e8d6;vertical-align:middle}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--muted);font-size:12px}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;background:#f3ecdd}
+.pill.m{background:#e3edf7}.pill.f{background:#f9e4ea}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;display:none;z-index:9;max-width:90%}
+#login{max-width:360px;margin:12vh auto}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="login" class="card">
+  <h2 style="margin-bottom:12px">Admin Login</h2>
+  <div class="row"><input type="password" id="pw" placeholder="Password" style="flex:1" onkeydown="if(event.key==='Enter')login()">
+  <button class="gold" onclick="login()">Enter</button></div>
+  <p id="login-err" class="muted" style="color:var(--err);margin-top:8px"></p>
+</div>
+
+<div id="panel" class="hidden">
+  <div class="top">
+    <h1>Farewell Awards · Admin</h1>
+    <div class="row"><span class="muted" id="summary"></span><button onclick="load()">↻ Refresh</button><button onclick="logout()">Log out</button></div>
+  </div>
+  <div class="tabs">
+    <button data-tab="votes" class="active">Votes</button>
+    <button data-tab="voters">Voters (IP &amp; gender)</button>
+    <button data-tab="cands">Names</button>
+    <button data-tab="backup">Backup &amp; reset</button>
+  </div>
+
+  <div id="tab-votes" class="card">
+    <div class="row" style="margin-bottom:10px">
+      <input id="vfilter" placeholder="Filter by IP, category or name…" style="flex:1;min-width:200px" oninput="renderVotes()">
+      <button onclick="document.getElementById('vfilter').value='';renderVotes()">Clear filter</button>
+    </div>
+    <p class="muted" style="margin-bottom:8px">Pick a different person in the dropdown, then press Save to change who a vote went to.</p>
+    <div class="scroll"><table><thead><tr><th>Time</th><th>IP</th><th>Voter</th><th>Category</th><th>Voted for</th><th></th></tr></thead><tbody id="votes-body"></tbody></table></div>
+  </div>
+
+  <div id="tab-voters" class="card hidden">
+    <p class="muted" style="margin-bottom:8px">Each IP is locked to one gender. Change it here, or reset it so that person can choose again (reset also deletes their votes).</p>
+    <div class="scroll"><table><thead><tr><th>IP / Device</th><th>Gender</th><th>Locked at</th><th>Votes</th><th></th></tr></thead><tbody id="voters-body"></tbody></table></div>
+  </div>
+
+  <div id="tab-cands" class="card hidden">
+    <div class="row" style="margin-bottom:14px">
+      <input id="newname" placeholder="New name" style="flex:1;min-width:180px" onkeydown="if(event.key==='Enter')addCand()">
+      <select id="newgender"><option value="female">Girl</option><option value="male">Boy</option></select>
+      <button class="gold" onclick="addCand()">+ Add name</button>
+    </div>
+    <div class="scroll"><table><thead><tr><th>Name</th><th>Gender</th><th>Votes received</th><th></th></tr></thead><tbody id="cands-body"></tbody></table></div>
+  </div>
+
+  <div id="tab-backup" class="card hidden">
+    <h2 style="font-size:18px;margin-bottom:8px">Backup</h2>
+    <p class="muted" style="margin-bottom:10px">Download all votes, names and voter locks as a JSON file. Do this before every redeploy.</p>
+    <button class="gold" onclick="downloadBackup()">⬇ Download backup</button>
+    <hr style="margin:18px 0;border:none;border-top:1px solid var(--line)">
+    <h2 style="font-size:18px;margin-bottom:8px">Danger zone</h2>
+    <button class="danger" onclick="clearVotes()">Delete ALL votes</button>
+  </div>
+</div>
+</div>
+<div id="toast"></div>
+
+<script>
+let token = sessionStorage.getItem('adm') || '';
+let D = null;
+
+const esc = s => { const d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; };
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',3200)}
+
+async function call(method, url, body){
+  const r = await fetch(url,{method,headers:{'Content-Type':'application/json','x-admin-token':token},body:body?JSON.stringify(body):undefined});
+  let d={};try{d=await r.json()}catch(e){}
+  if(r.status===401 && url!=='/api/admin/login'){logout();throw new Error('Session expired')}
+  if(!r.ok) throw new Error(d.error||'Request failed');
+  return d;
+}
+
+async function login(){
+  const err=document.getElementById('login-err');err.textContent='';
+  try{const d=await call('POST','/api/admin/login',{password:document.getElementById('pw').value});
+    token=d.token;sessionStorage.setItem('adm',token);start();}
+  catch(e){err.textContent=e.message}
+}
+function logout(){token='';sessionStorage.removeItem('adm');document.getElementById('panel').classList.add('hidden');document.getElementById('login').classList.remove('hidden')}
+function start(){document.getElementById('login').classList.add('hidden');document.getElementById('panel').classList.remove('hidden');load()}
+
+async function load(){
+  try{D=await call('GET','/api/admin/data');}catch(e){return}
+  document.getElementById('summary').textContent=D.votes.length+' votes · '+D.voters.length+' voters · lock: '+D.lockMode;
+  renderVotes();renderVoters();renderCands();
+}
+
+const gpill = g => '<span class="pill '+(g==='male'?'m':'f')+'">'+(g==='male'?'👨 Boy':'👩 Girl')+'</span>';
+const fmt = t => new Date(t).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+
+function renderVotes(){
+  const f=document.getElementById('vfilter').value.trim().toLowerCase();
+  const catMap={};D.categories.forEach(c=>catMap[c.id]=c);
+  const rows=D.votes.filter(v=>!f||(v.ip+' '+v.categoryTitle+' '+v.candidateName).toLowerCase().includes(f));
+  document.getElementById('votes-body').innerHTML=rows.length?rows.map(v=>{
+    const opts=catMap[v.category].candidates.map(c=>'<option value="'+c.id+'"'+(c.id===v.candidateId?' selected':'')+'>'+esc(c.name)+'</option>').join('');
+    return '<tr><td class="muted">'+fmt(v.createdAt)+'</td><td>'+esc(v.ip)+'</td><td>'+gpill(v.voterGender)+'</td><td>'+esc(v.categoryTitle)+'</td>'+
+      '<td><select id="vs-'+v.id+'">'+opts+'</select></td>'+
+      '<td class="row"><button class="gold" onclick="saveVote('+v.id+')">Save</button><button class="danger" onclick="delVote('+v.id+')">Delete</button></td></tr>';
+  }).join(''):'<tr><td colspan="6" class="muted">No votes found.</td></tr>';
+}
+async function saveVote(id){try{await call('PATCH','/api/admin/votes/'+id,{candidateId:Number(document.getElementById('vs-'+id).value)});toast('Vote updated');load()}catch(e){toast(e.message)}}
+async function delVote(id){if(!confirm('Delete this vote?'))return;try{await call('DELETE','/api/admin/votes/'+id);toast('Vote deleted');load()}catch(e){toast(e.message)}}
+
+function renderVoters(){
+  document.getElementById('voters-body').innerHTML=D.voters.length?D.voters.map((v,i)=>
+    '<tr><td>'+esc(v.ip)+(v.key.startsWith('d:')?' <span class="muted">(device)</span>':'')+'</td>'+
+    '<td><select id="vg-'+i+'"><option value="female"'+(v.gender==='female'?' selected':'')+'>👩 Girl</option><option value="male"'+(v.gender==='male'?' selected':'')+'>👨 Boy</option></select></td>'+
+    '<td class="muted">'+fmt(v.lockedAt)+'</td><td>'+v.voteCount+'</td>'+
+    '<td class="row"><button class="gold" onclick="saveVoter('+i+')">Save gender</button>'+
+    '<button onclick="viewVotes('+i+')">View votes</button><button class="danger" onclick="resetVoter('+i+')">Reset</button></td></tr>'
+  ).join(''):'<tr><td colspan="5" class="muted">Nobody has chosen a gender yet.</td></tr>';
+}
+async function saveVoter(i){const v=D.voters[i],g=document.getElementById('vg-'+i).value;if(g===v.gender){toast('No change');return}
+  if(!confirm('Change this voter to '+(g==='male'?'Boy':'Girl')+'? Their votes that no longer apply will be removed.'))return;
+  try{const d=await call('PATCH','/api/admin/voters',{key:v.key,gender:g});toast('Updated'+(d.removedVotes?' · '+d.removedVotes+' vote(s) removed':''));load()}catch(e){toast(e.message)}}
+async function resetVoter(i){const v=D.voters[i];if(!confirm('Reset '+v.ip+'? Their gender lock AND all their votes are deleted.'))return;
+  try{const d=await call('POST','/api/admin/voters/reset',{key:v.key});toast('Reset · '+d.removedVotes+' vote(s) removed');load()}catch(e){toast(e.message)}}
+function viewVotes(i){document.getElementById('vfilter').value=D.voters[i].ip;showTab('votes');renderVotes()}
+
+function renderCands(){
+  document.getElementById('cands-body').innerHTML=D.candidates.map(c=>
+    '<tr><td><input id="cn-'+c.id+'" value="'+esc(c.name).replace(/"/g,'&quot;')+'" style="width:100%;min-width:160px"></td>'+
+    '<td><select id="cg-'+c.id+'"><option value="female"'+(c.gender==='female'?' selected':'')+'>👩 Girl</option><option value="male"'+(c.gender==='male'?' selected':'')+'>👨 Boy</option></select></td>'+
+    '<td>'+c.voteCount+'</td><td class="row"><button class="gold" onclick="saveCand('+c.id+')">Save</button><button class="danger" onclick="delCand('+c.id+')">Delete</button></td></tr>'
+  ).join('');
+}
+async function addCand(){const n=document.getElementById('newname');
+  try{await call('POST','/api/admin/candidates',{name:n.value,gender:document.getElementById('newgender').value});n.value='';toast('Name added');load()}catch(e){toast(e.message)}}
+async function saveCand(id){const c=D.candidates.find(x=>x.id===id),g=document.getElementById('cg-'+id).value;
+  if(g!==c.gender&&!confirm('Changing gender removes votes for '+c.name+' in categories meant for the other gender. Continue?'))return;
+  try{const d=await call('PATCH','/api/admin/candidates/'+id,{name:document.getElementById('cn-'+id).value,gender:g});toast('Saved'+(d.removedVotes?' · '+d.removedVotes+' vote(s) removed':''));load()}catch(e){toast(e.message)}}
+async function delCand(id){const c=D.candidates.find(x=>x.id===id);if(!confirm('Delete '+c.name+'? Their '+c.voteCount+' vote(s) are deleted too.'))return;
+  try{await call('DELETE','/api/admin/candidates/'+id);toast('Deleted');load()}catch(e){toast(e.message)}}
+
+async function downloadBackup(){
+  try{const r=await fetch('/api/admin/export',{headers:{'x-admin-token':token}});if(!r.ok)throw new Error('Failed');
+    const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='farewell-backup.json';a.click();}catch(e){toast(e.message)}}
+async function clearVotes(){if(!confirm('Delete ALL votes? This cannot be undone.'))return;if(!confirm('Really sure?'))return;
+  try{await call('POST','/api/admin/votes/clear');toast('All votes deleted');load()}catch(e){toast(e.message)}}
+
+function showTab(t){document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+  ['votes','voters','cands','backup'].forEach(x=>document.getElementById('tab-'+x).classList.toggle('hidden',x!==t))}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+if(token) start();
+</script>
+</body>
+</html>
